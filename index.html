@@ -109,13 +109,30 @@
   .perks{display:flex;gap:18px;flex-wrap:wrap;margin-top:26px;color:var(--acc-d);font-weight:700;font-size:14px}
   .perks span{display:flex;align-items:center;gap:8px}
   .perks svg{width:22px;height:22px;color:var(--acc)}
-  .hcol{position:relative;height:380px}
-  .hcol .ph{position:absolute;background:#fff;border-radius:28px;box-shadow:var(--sh2);overflow:hidden;padding:10px;transition:transform .4s}
-  .hcol .ph img{width:100%;height:100%;object-fit:contain;border-radius:20px;background:#fff}
-  .hcol .p1{width:62%;height:74%;left:4%;top:6%;transform:rotate(-4deg)}
-  .hcol .p2{width:48%;height:56%;right:2%;top:0;transform:rotate(5deg)}
-  .hcol .p3{width:46%;height:50%;right:10%;bottom:0;transform:rotate(-2deg)}
-  .hcol:hover .p1{transform:rotate(-6deg) translateY(-4px)}.hcol:hover .p2{transform:rotate(7deg) translateY(-6px)}
+  .hcol{position:relative;height:380px;--mx:0;--my:0}
+  .hcol .ph{position:absolute;transform:translate3d(calc(var(--mx)*var(--d)*1px),calc(var(--my)*var(--d)*1px),0);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+  .hcol .fl{width:100%;height:100%;background:#fff;border-radius:28px;box-shadow:var(--sh2);overflow:hidden;padding:10px;rotate:var(--r);
+    animation:phIn .9s cubic-bezier(.25,1.5,.45,1) var(--dl) backwards,bob var(--du) ease-in-out calc(var(--dl) + .9s) infinite;transition:rotate .35s,scale .35s,box-shadow .35s;cursor:pointer}
+  .hcol .ph:hover{z-index:5}
+  .hcol .ph:hover .fl{rotate:0deg;scale:1.05;box-shadow:0 24px 50px rgba(0,100,170,.28);animation-play-state:paused}
+  .hcol .fl img{width:100%;height:100%;object-fit:contain;border-radius:20px;background:#fff}
+  .hcol .p1{width:62%;height:74%;left:4%;top:6%;--r:-4deg;--d:-10;--dl:.1s;--du:6s}
+  .hcol .p2{width:48%;height:56%;right:2%;top:0;--r:5deg;--d:16;--dl:.3s;--du:5.2s;z-index:1}
+  .hcol .p3{width:46%;height:50%;right:10%;bottom:0;--r:-2deg;--d:26;--dl:.5s;--du:5.6s;z-index:2}
+  @keyframes phIn{from{opacity:0;scale:.55;translate:0 70px;rotate:calc(var(--r)*4)}}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-10px) rotate(1.2deg)}}
+  .hcol .bub{position:absolute;z-index:6;font-family:var(--f);font-weight:600;font-size:17px;color:var(--acc-d);background:#fff;padding:7px 15px;border-radius:999px;box-shadow:var(--sh2);transform:translate3d(calc(var(--mx)*var(--d)*1px),calc(var(--my)*var(--d)*1px),0);transition:transform .6s cubic-bezier(.2,.8,.2,1);animation:pop .6s cubic-bezier(.25,1.8,.45,1) var(--dl) backwards}
+  .hcol .bub span{display:inline-block;animation:wig 3.4s ease-in-out calc(var(--dl) + 1s) infinite}
+  .hcol .bub:after{content:"";position:absolute;bottom:-6px;width:14px;height:14px;background:#fff;border-radius:3px;rotate:45deg}
+  .hcol .b1{top:-4%;right:-2%;--d:34;--dl:1.2s;background:var(--yel);color:#5a4200}.hcol .b1:after{left:22px;background:var(--yel)}
+  .hcol .b2{bottom:16%;left:30%;--d:38;--dl:1.5s}.hcol .b2:after{right:22px}
+  @keyframes pop{from{opacity:0;scale:0;rotate:-20deg}}
+  @keyframes wig{0%,84%,100%{rotate:0deg}88%{rotate:-8deg}92%{rotate:7deg}96%{rotate:-4deg}}
+  .hcol .paws{position:absolute;left:-2%;bottom:-6%;width:46%;height:22%;pointer-events:none}
+  .hcol .paws svg{position:absolute;width:22px;height:22px;color:#7fbde8;opacity:0;animation:step 4.8s ease-in-out infinite}
+  @keyframes step{0%{opacity:0;scale:.4}10%,45%{opacity:.85;scale:1}60%,100%{opacity:0;scale:1}}
+  .hero h1 em:after{transform-origin:left;animation:line .7s cubic-bezier(.3,1.4,.5,1) .6s backwards}
+  @keyframes line{from{transform:scaleX(0)}}
 
   /* categorías */
   .cats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:8px 0 30px}
@@ -379,7 +396,15 @@ $("accIn").innerHTML = catLinks.map(c => `<a href="#productos" data-cat="${c.n_?
 $("plogo").src = document.querySelector(".logo img").src;
 $("fcats").innerHTML = catLinks.filter(c=>c.n_).map(c => `<a href="#productos" data-cat="${c.id}">${c.n}</a>`).join("");
 $("cats").innerHTML = catLinks.map(c => `<a class="cat ${c.n_?"":"soon"}" href="#productos" data-cat="${c.n_?c.id:""}">${c.n_?"":'<span class="soonb">Pronto</span>'}<span class="ic">${ICONS[c.id]||""}</span><b>${c.n}</b><small>${c.n_ ? c.n_+" producto"+(c.n_>1?"s":"") : "Muy pronto"}</small></a>`).join("");
-$("hcol").innerHTML = ["come-lento","limpia-patas","pelota-interactiva"].map((id,i) => { const p = P.find(x=>x.id===id); return p ? `<div class="ph p${i+1}"><img src="${IMGm(p.gal[0].g[0])}" alt="${p.n}" ${i?'loading="lazy"':""}></div>` : ""; }).join("");
+$("hcol").innerHTML = ["come-lento","limpia-patas","pelota-interactiva"].map((id,i) => { const p = P.find(x=>x.id===id); return p ? `<div class="ph p${i+1}"><div class="fl" data-open="${p.id}"><img src="${IMGm(p.gal[0].g[0])}" alt="${p.n}"></div></div>` : ""; }).join("")
+  + `<div class="bub b1"><span>¡Guau!</span></div><div class="bub b2"><span>Miau</span></div>`
+  + `<div class="paws">${[[4,70,-30],[16,30,-10],[30,62,-24],[42,20,-6],[56,52,-20],[68,10,-4]].map(([x,y,r],i)=>`<svg viewBox="0 0 24 24" style="left:${x*1.4}%;top:${y}%;rotate:${r+60}deg;animation-delay:${i*.35}s" aria-hidden="true"><g fill="currentColor"><ellipse cx="12" cy="16" rx="5.2" ry="4.4"/><circle cx="5" cy="10.5" r="2.4"/><circle cx="9" cy="6" r="2.4"/><circle cx="15" cy="6" r="2.4"/><circle cx="19" cy="10.5" r="2.4"/></g></svg>`).join("")}</div>`;
+// fotos del inicio: se mueven con el mouse (solo con mouse y si no pidió menos movimiento)
+if(matchMedia("(pointer:fine)").matches && !matchMedia("(prefers-reduced-motion:reduce)").matches){
+  const hc = $("hcol"), hero = hc.closest(".hero");
+  hero.addEventListener("pointermove", e => { const r = hc.getBoundingClientRect(); hc.style.setProperty("--mx", ((e.clientX-r.left)/r.width-.5).toFixed(3)); hc.style.setProperty("--my", ((e.clientY-r.top)/r.height-.5).toFixed(3)); });
+  hero.addEventListener("pointerleave", () => { hc.style.setProperty("--mx",0); hc.style.setProperty("--my",0); });
+}
 
 function drawBar(){
   const cs = catLinks.filter(c=>c.n_);
